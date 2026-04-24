@@ -1,0 +1,103 @@
+﻿@{
+    ViewData["Title"] = "Index";
+}
+
+<h1 class="display-4 alert alert-info text-center mb-4"> Cascading Dropdown</h1>
+<div class="row">
+    <div class="col-6">
+        <form action="/" method="post">
+            <div class="row mb-2">
+                <label class="col-form-label col-form-label-sm col-2">Division</label>
+                <div class="col-10">
+                    <select id="dv" class="form-select form-select-sm">
+                        <option selected>--------Division---------</option>
+                        @foreach (var item in ViewBag.dv)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <label class="col-form-label col-form-label-sm col-2">District</label>
+                <div class="col-10">
+                    <select id="ds" class="form-select form-select-sm">
+                        <option selected>--------District---------</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <label class="col-form-label col-form-label-sm col-2">Upazila</label>
+                <div class="col-10">
+                    <select id="upz" class="form-select form-select-sm">
+                        <option selected>--------Upazila---------</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function(){
+            $("#dv").change(function(){
+                //alert('Yes its working!!!');
+                var id=$("#dv option:selected").val();
+                $.ajax({
+                    url:'/Data/getDistrict/'+id,
+                    cache:false,
+                    type:'GET',
+                    dataType:'JSON',
+                    success:function(data){
+                        //console.log(data);
+                        $("#ds").empty();
+                        $("#upz").empty();
+                        $.each(data,function(i,obj){
+                            var s='<option value="'+obj.id+'">'+obj.name+'</option>';
+                            console.log(s);
+                            $("#ds").append(s);
+                            if(i==0){
+                                LoadUpazila(obj.id);
+                            }
+                        });
+                    }
+                });
+            });
+            $("#ds").change(function(){
+                //alert('Yes its working!!!');
+                var id=$("#ds option:selected").val();
+                $.ajax({
+                    url:'/Data/getUpazila/'+id,
+                    cache:false,
+                    type:'GET',
+                    dataType:'JSON',
+                    success:function(data){
+                        $("#upz").empty();
+                        $.each(data,function(i,obj){
+                            var s='<option value="'+obj.id+'">'+obj.name+'</option>';
+                            console.log(s);
+                            $("#upz").append(s);
+                        });
+                    }
+                });
+            });
+        })
+        function LoadUpazila(upId){
+            $.ajax({
+                    url:'/Data/getUpazila/'+upId,
+                    cache:false,
+                    type:'GET',
+                    dataType:'JSON',
+                    success:function(data){
+                        $("#upz").empty();
+                        $.each(data,function(i,obj){
+                            var s='<option value="'+obj.id+'">'+obj.name+'</option>';
+                            console.log(s);
+                            $("#upz").append(s);
+                        });
+                    }
+                });
+        }
+    </script>
+}
